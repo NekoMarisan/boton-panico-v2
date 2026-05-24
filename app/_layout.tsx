@@ -1,24 +1,50 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { Stack } from "expo-router";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useFonts } from "expo-font";
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import {
+  ActivityIndicator,
+  View
+} from "react-native";
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+export default function Layout() {
+
+  const [fontsLoaded] = useFonts({
+
+    Poppins: require("../assets/fonts/Poppins-Regular.ttf"),
+
+    PoppinsBold: require("../assets/fonts/Poppins-Bold.ttf"),
+
+  });
+
+  if (!fontsLoaded) {
+
+    return (
+
+      <View
+        style={{
+          flex:1,
+          justifyContent:"center",
+          alignItems:"center"
+        }}
+      >
+
+        <ActivityIndicator size="large" />
+
+      </View>
+
+    );
+
+  }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+
+    <Stack
+      screenOptions={{
+        headerShown:false
+      }}
+    />
+
   );
+
 }
