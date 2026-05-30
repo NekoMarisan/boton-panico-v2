@@ -1,126 +1,247 @@
-import { View, Text, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+ StyleSheet
+} from "react-native";
 
-export default function AlertCard({alerta}:any){
+import {
+  colors
+} from "../styles/colors";
 
-function estadoColor(){
+import {
+  fonts,
+  spacing,
+  radius,
+  shadows
+} from "../styles/theme";
 
-switch(alerta.estado){
+export default function AlertCard({ alerta }: any){
 
-case "verificacion":
-return {backgroundColor:"#FFD54F"}
+  // COLOR DEL ESTADO
 
-case "patrulla":
-return {backgroundColor:"#64B5F6"}
+  function estadoColor(){
 
-case "intervencion":
-return {backgroundColor:"#81C784"}
+    switch(alerta.estado){
 
-case "rechazada":
-return {backgroundColor:"#E57373"}
+      case "verificacion":
+        return "#FFD54F";
 
-default:
-return {}
+      case "patrulla":
+        return "#64B5F6";
 
-}
+      case "intervencion":
+        return "#81C784";
 
-}
+      case "rechazada":
+        return "#E57373";
 
-function estadoTexto(){
+      default:
+        return "#BDBDBD";
 
-switch(alerta.estado){
+    }
 
-case "verificacion":
-return "Verificación"
+  }
 
-case "patrulla":
-return "Patrulla asignada"
+  // TEXTO DEL ESTADO
 
-case "intervencion":
-return "Intervención realizada"
+  function estadoTexto(){
 
-case "rechazada":
-return "Rechazada"
+    switch(alerta.estado){
 
-default:
-return ""
+      case "verificacion":
+        return "Verificación";
 
-}
+      case "patrulla":
+        return "Patrulla asignada";
 
-}
+      case "intervencion":
+        return "Resuelto";
 
-return(
+      case "rechazada":
+        return "Rechazada";
 
-<View style={styles.card}>
+      default:
+        return "Pendiente";
 
-<View style={styles.header}>
+    }
 
-<Text style={styles.id}>
-{alerta.id}
-</Text>
+  }
 
-<Text style={[styles.estado,estadoColor()]}>
-{estadoTexto()}
-</Text>
+  return(
 
-</View>
+    <View style={styles.card}>
 
-<Text style={styles.fecha}>
-{alerta.fecha}
-</Text>
+      {/* HEADER */}
 
-<Text>
-<Text style={styles.bold}>Tipo de Alerta:</Text> {alerta.tipo}
-</Text>
+      <View style={styles.header}>
 
-<Text>
-<Text style={styles.bold}>Descripción:</Text> {alerta.descripcion}
-</Text>
+        <Text
+          style={styles.id}
+          allowFontScaling={false}
+        >
+          {alerta.id}
+        </Text>
 
-<Text>
-<Text style={styles.bold}>Ubicación:</Text> {alerta.ubicacion}
-</Text>
+        <View
+          style={[
+            styles.estadoBox,
+            {
+              backgroundColor:
+                estadoColor()
+            }
+          ]}
+        >
 
-</View>
+          <Text
+            style={styles.estadoText}
+            allowFontScaling={false}
+          >
+            {estadoTexto()}
+          </Text>
 
-);
+        </View>
+
+      </View>
+
+      {/* FECHA */}
+
+      <Text
+        style={styles.fecha}
+        allowFontScaling={false}
+      >
+        {alerta.fecha}
+      </Text>
+
+      {/* TIPO */}
+
+      <Text
+        style={styles.text}
+        allowFontScaling={false}
+      >
+
+        <Text style={styles.bold}>
+          Tipo:
+        </Text>
+
+        {" "}
+        {alerta.tipo}
+
+      </Text>
+
+      {/* DESCRIPCIÓN */}
+
+      <Text
+        style={styles.text}
+        allowFontScaling={false}
+      >
+
+        <Text style={styles.bold}>
+          Descripción:
+        </Text>
+
+        {" "}
+        {alerta.descripcion}
+
+      </Text>
+
+      {/* UBICACIÓN */}
+
+      <Text
+        style={styles.text}
+        allowFontScaling={false}
+      >
+
+        <Text style={styles.bold}>
+          Ubicación:
+        </Text>
+
+        {" "}
+        {alerta.ubicacion}
+
+      </Text>
+
+    </View>
+
+  );
 
 }
 
 const styles = StyleSheet.create({
 
-card:{
-backgroundColor:"#fff",
-borderRadius:10,
-padding:12,
-marginBottom:12,
-borderWidth:1,
-borderColor:"#ddd"
-},
+  card:{
+    backgroundColor:colors.white,
 
-header:{
-flexDirection:"row",
-justifyContent:"space-between"
-},
+    borderRadius:radius.medium,
 
-id:{
-fontWeight:"bold"
-},
+    padding:spacing.md,
 
-fecha:{
-fontSize:12,
-color:"#666",
-marginBottom:5
-},
+    marginBottom:spacing.md,
 
-estado:{
-paddingHorizontal:8,
-paddingVertical:2,
-borderRadius:5,
-fontSize:11
-},
+    borderWidth:1,
 
-bold:{
-fontWeight:"bold"
-}
+    borderColor:"#e4e4e4",
+
+    ...shadows.card
+  },
+
+  header:{
+    flexDirection:"row",
+
+    justifyContent:"space-between",
+
+    alignItems:"center",
+
+    marginBottom:spacing.xs
+  },
+
+  id:{
+    fontSize:fonts.small,
+
+    color:colors.primary,
+
+    fontFamily:"PoppinsBold"
+  },
+
+  fecha:{
+    fontSize:11,
+
+    color:colors.lightText,
+
+    marginBottom:spacing.sm,
+
+    fontFamily:"Poppins"
+  },
+
+  estadoBox:{
+    paddingHorizontal:10,
+
+    paddingVertical:4,
+
+    borderRadius:20
+  },
+
+  estadoText:{
+    fontSize:10,
+
+    color:"#fff",
+
+    fontFamily:"PoppinsBold"
+  },
+
+  text:{
+    fontSize:fonts.small,
+
+    color:colors.text,
+
+    marginBottom:spacing.xs,
+
+    lineHeight:18,
+
+    fontFamily:"Poppins"
+  },
+
+  bold:{
+    fontFamily:"PoppinsBold"
+  }
 
 });

@@ -1,193 +1,373 @@
-import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
-import { useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
+} from "react-native";
 
-// componente que creamos para mostrar cada alerta
+import {
+  useEffect,
+  useState
+} from "react";
+
+import {
+  MaterialIcons
+} from "@expo/vector-icons";
+
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import { router } from "expo-router";
+
+import { supabase } from "../services/supabase";
+
 import AlertCard from "../components/AlertCard";
 
-// header verde de la app
-import Header from "../components/Header";
+import { colors } from "../styles/colors";
+
+import {
+  fonts,
+  spacing
+} from "../styles/theme";
 
 export default function Historial(){
 
-// estado para controlar el filtro seleccionado
-const [filtro,setFiltro] = useState("todas");
+  const [filtro,setFiltro] =
+    useState("todas");
 
+  const [alertas,setAlertas] =
+    useState<any[]>([]);
 
-// LISTA DE DENUNCIAS (por ahora simuladas)
-// luego aquí vendrán las denuncias reales guardadas
-const denuncias = [
+  const [loading,setLoading] =
+    useState(true);
 
-{
-id:"ALT-0001",
-fecha:"28/03/2025 - 12:35",
-tipo:"Robo",
-descripcion:"Robo de celular mientras caminaba",
-ubicacion:"-17.3895, -66.1568",
-estado:"verificacion"
-},
+  // CARGAR ALERTAS
 
-{
-id:"ALT-0002",
-fecha:"28/03/2025 - 12:40",
-tipo:"Robo",
-descripcion:"Intento de robo",
-ubicacion:"-17.3895, -66.1568",
-estado:"patrulla"
-},
+  const cargarAlertas = async () => {
 
-{
-id:"ALT-0003",
-fecha:"28/03/2025 - 13:10",
-tipo:"Robo",
-descripcion:"Robo en avenida principal",
-ubicacion:"-17.3895, -66.1568",
-estado:"intervencion"
+    try {
+
+      const id_usuario =
+        await AsyncStorage.getItem("id_usuario");
+
+      if(!id_usuario){
+
+        setLoading(false);
+
+        return;
+
+      }
+
+      const { data,error } =
+        await supabase
+          .from("alerta")
+          .select(`
+            *,
+            estado_alerta (
+              nombre_estado
+            )
+          `)
+          .eq(
+            "id_usuario",
+            Number(id_usuario)
+          )
+          .order(
+            "id_alerta",
+            { ascending:false }
+          );
+
+      if(error){
+
+        console.log(error);
+
+        setLoading(false);
+
+        return;
+
+      }
+
+      setAlertas(data || []);
+
+    } catch (error) {
+
+      console.log(error);
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
+  };
+
+  useEffect(()=>{
+
+    cargarAlertas();
+
+  },[]);
+
+  // FILTRO
+
+  const alertasFiltradas =
+
+    filtro === "todas"
+
+    ? alertas
+
+    : alertas.filter(
+        item =>
+          item.estado_alerta?.nombre_estado
+            ?.toLowerCase() === filtro
+      );
+
+  return(
+
+    <SafeAreaView style={styles.safe}>
+
+      {/* HEADER */}
+
+      <View style={styles.headerBar}>
+
+        <Pressable
+          onPress={() => router.back()}
+          style={styles.backButton}
+        >
+
+          <MaterialIcons
+            name="arrow-back"
+            size={22}
+            color={colors.white}
+          />
+
+        </Pressable>
+
+        <Text
+          style={styles.headerTitle}
+          allowFontScaling={false}
+        >
+          HISTORIAL
+        </Text>
+
+        <View style={{ width:22 }} />
+
+      </View>
+
+      {/* FILTROS */}
+
+      <View style={styles.filtersContainer}>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filters}
+        >
+
+          {
+            [
+              "Todas",
+              "Verificación",
+              "Intervención",
+              "Atendido",
+              "Desestimado"
+            ].map((item,index)=>(
+
+              <Pressable
+                key={index}
+                style={[
+                  styles.filter,
+                  filtro === item &&
+                  styles.filterActive
+                ]}
+                onPress={() =>
+                  setFiltro(item)
+                }
+              >
+
+                <Text
+                  style={[
+                    styles.filterText,
+                    filtro === item &&
+                    styles.filterTextActive
+                  ]}
+                  allowFontScaling={false}
+                >
+
+                  {item}
+
+                </Text>
+
+              </Pressable>
+
+            ))
+          }
+
+        </ScrollView>
+
+      </View>
+
+      {/* LISTA */}
+
+      {
+        loading ? (
+
+          <View style={styles.loading}>
+
+            <ActivityIndicator
+              size="large"
+              color={colors.primary}
+            />
+
+          </View>
+
+        ) : (
+
+          <ScrollView
+            contentContainerStyle={styles.container}
+            showsVerticalScrollIndicator={false}
+          >
+
+            {
+              alertasFiltradas.length === 0 ? (
+
+                <View style={styles.empty}>
+
+                  <MaterialIcons
+                    name="history"
+                    size={50}
+                    color="#bbb"
+                  />
+
+                  <Text
+                    style={styles.emptyText}
+                    allowFontScaling={false}
+                  >
+                    No existen alertas registradas
+                  </Text>
+
+                </View>
+
+              ) : (
+
+                alertasFiltradas.map((item,index)=>(
+
+                  <AlertCard
+                    key={index}
+                    alerta={item}
+                  />
+
+                ))
+
+              )
+            }
+
+          </ScrollView>
+
+        )
+      }
+
+    </SafeAreaView>
+
+  );
+
 }
 
-];
-
-
-// FILTRO DE DENUNCIAS
-// si filtro = todas → muestra todo
-// si filtro = verificacion/patrulla/intervencion → filtra por estado
-const denunciasFiltradas =
-filtro === "todas"
-? denuncias
-: denuncias.filter(d => d.estado === filtro);
-
-
-return(
-
-<View style={{flex:1}}>
-
-{/* HEADER VERDE */}
-<Header title="ALERTAS REALIZADAS"/>
-
-{/* BOTONES DE FILTRO DESLIZABLES */}
-{/* CONTENEDOR FIJO DE FILTROS */}
-<View style={styles.filtersContainer}>
-
-<ScrollView
-horizontal
-showsHorizontalScrollIndicator={false}
-contentContainerStyle={styles.filters}
->
-
-<Pressable
-style={[styles.filter, filtro === "todas" && styles.filterActive]}
-onPress={()=>setFiltro("todas")}
->
-<Text style={[styles.filterText, filtro === "todas" && styles.filterTextActive]}>
-Todas
-</Text>
-</Pressable>
-
-<Pressable
-style={[styles.filter, filtro === "verificacion" && styles.filterActive]}
-onPress={()=>setFiltro("verificacion")}
->
-<Text style={[styles.filterText, filtro === "verificacion" && styles.filterTextActive]}>
-Verificación
-</Text>
-</Pressable>
-
-<Pressable
-style={[styles.filter, filtro === "patrulla" && styles.filterActive]}
-onPress={()=>setFiltro("patrulla")}
->
-<Text style={[styles.filterText, filtro === "patrulla" && styles.filterTextActive]}>
-Intervención
-</Text>
-</Pressable>
-
-<Pressable
-style={[styles.filter, filtro === "intervencion" && styles.filterActive]}
-onPress={()=>setFiltro("intervencion")}
->
-<Text style={[styles.filterText, filtro === "intervencion" && styles.filterTextActive]}>
-Resuelto
-</Text>
-</Pressable>
-
-</ScrollView>
-</View>
-
-{/* LISTA DE ALERTAS */}
-<ScrollView 
-style={styles.container}
-contentContainerStyle={{paddingBottom:40}}
->
-
-{/* aquí recorremos todas las denuncias filtradas */}
-{denunciasFiltradas.map((item,index)=>(
-
-/*
-en vez de crear toda la tarjeta aquí,
-usamos el componente AlertCard
-y le enviamos la alerta como prop
-*/
-
-<AlertCard
-key={index}
-alerta={item}
-/>
-
-))}
-
-</ScrollView>
-
-</View>
-
-);
-
-}
-
-
-// ESTILOS
 const styles = StyleSheet.create({
 
-container:{
-padding:15
-},
+  safe:{
+    flex:1,
+    backgroundColor:colors.background
+  },
 
-filters:{
-flexDirection:"row",
-alignItems:"center",
-gap:10,
-paddingHorizontal:10,
-paddingVertical:10
-},
+  headerBar:{
+    height:58,
+    backgroundColor:colors.primary,
 
-filter:{
-backgroundColor:"#fff",
-paddingVertical:6,
-paddingHorizontal:14,
-borderRadius:20,
-borderWidth:1,
-borderColor:"#0b5f1b",
-alignItems:"center"
-},
+    flexDirection:"row",
+    alignItems:"center",
+    justifyContent:"space-between",
 
-filterActive:{
-backgroundColor:"#0b5f1b"
-},
+    paddingHorizontal:spacing.md
+  },
 
-filterText:{
-color:"#0b5f1b",
-textAlign:"center"
-},
+  backButton:{
+    padding:4
+  },
 
-filterTextActive:{
-color:"#fff",
-fontWeight:"bold",
-textAlign:"center"
-},
+  headerTitle:{
+    color:colors.white,
 
-filtersContainer:{
-backgroundColor:"#fff",
-paddingVertical:5,
-borderBottomWidth:1,
-borderBottomColor:"#ddd"
-},
+    fontSize:fonts.text,
+
+    fontFamily:"PoppinsBold"
+  },
+
+  filtersContainer:{
+    backgroundColor:colors.white,
+
+    borderBottomWidth:1,
+    borderBottomColor:"#eee"
+  },
+
+  filters:{
+    paddingHorizontal:spacing.sm,
+    paddingVertical:spacing.sm,
+    gap:8
+  },
+
+  filter:{
+    borderWidth:1,
+    borderColor:colors.primary,
+
+    borderRadius:20,
+
+    paddingVertical:6,
+    paddingHorizontal:14
+  },
+
+  filterActive:{
+    backgroundColor:colors.primary
+  },
+
+  filterText:{
+    color:colors.primary,
+
+    fontSize:fonts.small,
+
+    fontFamily:"Poppins"
+  },
+
+  filterTextActive:{
+    color:colors.white,
+
+    fontFamily:"PoppinsBold"
+  },
+
+  container:{
+    padding:spacing.md,
+    paddingBottom:spacing.xl
+  },
+
+  loading:{
+    flex:1,
+    justifyContent:"center",
+    alignItems:"center"
+  },
+
+  empty:{
+    marginTop:80,
+    alignItems:"center"
+  },
+
+  emptyText:{
+    marginTop:spacing.sm,
+
+    color:colors.lightText,
+
+    fontSize:fonts.small,
+
+    fontFamily:"Poppins"
+  }
 
 });

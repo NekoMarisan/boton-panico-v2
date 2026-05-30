@@ -97,7 +97,7 @@ export default function Tutorial(){
           style={styles.headerTitle}
           allowFontScaling={false}
         >
-          Tutorial
+          TUTORIAL
         </Text>
 
         <View style={{ width:22 }} />

@@ -131,105 +131,42 @@ export default function Register() {
 
   };
 
-  // REGISTRAR
+// REGISTRAR O INICIAR SESIÓN
 
-  const registrarUsuario = async () => {
+const registrarUsuario = async () => {
 
-    try {
+  try {
 
-      if(
-        !nombre ||
-        !ci ||
-        !celular
-      ){
+    if(
+      !nombre ||
+      !ci ||
+      !celular
+    ){
 
-        Alert.alert(
-          "Campos incompletos",
-          "Complete los campos obligatorios"
-        );
+      Alert.alert(
+        "Campos incompletos",
+        "Complete los campos obligatorios"
+      );
 
-        return;
+      return;
 
-      }
+    }
 
-      setLoading(true);
+    setLoading(true);
 
-      // FOTO CARNET
+    // VERIFICAR SI EL USUARIO YA EXISTE
 
-      const fotoCIUrl =
-        await subirImagen(
-          fotoCI,
-          "foto_carnet"
-        );
+    const {
+      data:usuarioExistente
+    } = await supabase
+      .from("usuario_ciudadano")
+      .select("*")
+      .eq("ci",ci)
+      .single();
 
-      if(!fotoCIUrl){
+    // SI YA EXISTE → INICIAR SESIÓN
 
-        Alert.alert(
-          "Error",
-          "No se pudo subir el carnet"
-        );
-
-        setLoading(false);
-
-        return;
-
-      }
-
-      // SELFIE
-
-      const selfieUrl =
-        await subirImagen(
-          selfie,
-          "selfie"
-        );
-
-      if(!selfieUrl){
-
-        Alert.alert(
-          "Error",
-          "No se pudo subir la selfie"
-        );
-
-        setLoading(false);
-
-        return;
-
-      }
-
-      // INSERTAR USUARIO
-
-      const { data, error } =
-        await supabase
-          .from("usuario_ciudadano")
-          .insert([
-            {
-              nombre_completo:nombre,
-              ci:ci,
-              celular:celular,
-              email:email,
-              foto_ci:fotoCIUrl,
-              selfie:selfieUrl
-            }
-          ])
-          .select()
-          .single();
-
-      if(error){
-
-        console.log(error);
-
-        Alert.alert(
-          "Error",
-          "No se pudo registrar"
-        );
-
-        setLoading(false);
-
-        return;
-
-      }
-
-      // GUARDAR SESIÓN
+    if(usuarioExistente){
 
       await AsyncStorage.setItem(
         "usuarioRegistrado",
@@ -238,19 +175,19 @@ export default function Register() {
 
       await AsyncStorage.setItem(
         "id_usuario",
-        data.id_usuario.toString()
+        usuarioExistente.id_usuario.toString()
       );
 
       await AsyncStorage.setItem(
         "usuarioDatos",
-        JSON.stringify(data)
+        JSON.stringify(usuarioExistente)
       );
 
       setLoading(false);
 
       Alert.alert(
-        "Registro exitoso",
-        "Usuario registrado correctamente",
+        "Bienvenido",
+        "Inicio de sesión correcto",
         [
           {
             text:"Continuar",
@@ -260,20 +197,130 @@ export default function Register() {
         ]
       );
 
-    } catch (error) {
-
-      console.log(error);
-
-      setLoading(false);
-
-      Alert.alert(
-        "Error",
-        "Ocurrió un error inesperado"
-      );
+      return;
 
     }
 
-  };
+    // FOTO CARNET
+
+    const fotoCIUrl =
+      await subirImagen(
+        fotoCI,
+        "foto_carnet"
+      );
+
+    if(!fotoCIUrl){
+
+      Alert.alert(
+        "Error",
+        "No se pudo subir el carnet"
+      );
+
+      setLoading(false);
+
+      return;
+
+    }
+
+    // SELFIE
+
+    const selfieUrl =
+      await subirImagen(
+        selfie,
+        "selfie"
+      );
+
+    if(!selfieUrl){
+
+      Alert.alert(
+        "Error",
+        "No se pudo subir la selfie"
+      );
+
+      setLoading(false);
+
+      return;
+
+    }
+
+    // INSERTAR NUEVO USUARIO
+
+    const { data, error } =
+      await supabase
+        .from("usuario_ciudadano")
+        .insert([
+          {
+            nombre_completo:nombre,
+            ci:ci,
+            celular:celular,
+            email:email,
+            foto_ci:fotoCIUrl,
+            selfie:selfieUrl
+          }
+        ])
+        .select()
+        .single();
+
+    if(error){
+
+      console.log(error);
+
+      Alert.alert(
+        "Error",
+        "No se pudo registrar"
+      );
+
+      setLoading(false);
+
+      return;
+
+    }
+
+    // GUARDAR SESIÓN
+
+    await AsyncStorage.setItem(
+      "usuarioRegistrado",
+      "true"
+    );
+
+    await AsyncStorage.setItem(
+      "id_usuario",
+      data.id_usuario.toString()
+    );
+
+    await AsyncStorage.setItem(
+      "usuarioDatos",
+      JSON.stringify(data)
+    );
+
+    setLoading(false);
+
+    Alert.alert(
+      "Registro exitoso",
+      "Usuario registrado correctamente",
+      [
+        {
+          text:"Continuar",
+          onPress:() =>
+            router.replace("/panic")
+        }
+      ]
+    );
+
+  } catch (error) {
+
+    console.log(error);
+
+    setLoading(false);
+
+    Alert.alert(
+      "Error",
+      "Ocurrió un error inesperado"
+    );
+
+  }
+
+};
 
   return (
 

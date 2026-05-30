@@ -315,7 +315,7 @@ export default function Panic() {
             style={styles.title}
             allowFontScaling={false}
           >
-            Botón de pánico
+            BOTÓN DE PÁNICO
           </Text>
 
           <Text
@@ -342,7 +342,7 @@ export default function Panic() {
 
           <TopButton
             icon="report"
-            title="Denuncia"
+            title="Alerta Ciudadana"
             onPress={() =>
               router.push("/denuncia")
             }

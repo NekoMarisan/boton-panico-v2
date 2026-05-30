@@ -2,8 +2,14 @@ import {
   View,
   Text,
   StyleSheet,
-  Pressable
+  Pressable,
+  Platform,
+  StatusBar
 } from "react-native";
+
+import {
+  SafeAreaView
+} from "react-native-safe-area-context";
 
 import {
   MaterialIcons
@@ -31,39 +37,46 @@ export default function Header({
 
   return (
 
-    <View style={styles.container}>
+    <SafeAreaView
+      edges={["top"]}
+      style={styles.safe}
+    >
 
-      {/* BOTÓN ATRÁS */}
+      <View style={styles.container}>
 
-      {
-        back && (
+        {/* BOTÓN ATRÁS */}
 
-          <Pressable
-            style={styles.backButton}
-            onPress={() => router.back()}
-          >
+        {
+          back && (
 
-            <MaterialIcons
-              name="arrow-back"
-              size={24}
-              color="#fff"
-            />
+            <Pressable
+              style={styles.backButton}
+              onPress={() => router.back()}
+            >
 
-          </Pressable>
+              <MaterialIcons
+                name="arrow-back"
+                size={24}
+                color="#fff"
+              />
 
-        )
-      }
+            </Pressable>
 
-      {/* TÍTULO */}
+          )
+        }
 
-      <Text
-        allowFontScaling={false}
-        style={styles.title}
-      >
-        {title}
-      </Text>
+        {/* TÍTULO */}
 
-    </View>
+        <Text
+          allowFontScaling={false}
+          style={styles.title}
+        >
+          {title}
+        </Text>
+
+      </View>
+
+    </SafeAreaView>
 
   );
 
@@ -71,29 +84,52 @@ export default function Header({
 
 const styles = StyleSheet.create({
 
+  safe:{
+    backgroundColor:colors.primary
+  },
+
   container:{
     width:"100%",
-    height:60,
+
+    height:65,
 
     backgroundColor:colors.primary,
 
     flexDirection:"row",
+
     alignItems:"center",
+
     justifyContent:"center",
 
-    paddingHorizontal:spacing.md
+    paddingHorizontal:spacing.md,
+
+    paddingTop:
+      Platform.OS === "android"
+        ? StatusBar.currentHeight
+        : 0
   },
 
   backButton:{
     position:"absolute",
+
     left:15,
+
+    bottom:18,
+
     zIndex:10
   },
 
   title:{
     color:"#fff",
+
     fontSize:fonts.subtitle,
-    fontFamily:"PoppinsBold"
+
+    fontFamily:"PoppinsBold",
+
+    marginTop:
+      Platform.OS === "android"
+        ? 8
+        : 0
   }
 
 });

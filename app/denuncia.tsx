@@ -25,6 +25,8 @@ import * as Location from "expo-location";
 
 import * as FileSystem from "expo-file-system/legacy";
 
+import { Audio } from "expo-av";
+
 import { decode } from "base64-arraybuffer";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -57,6 +59,17 @@ export default function Denuncia() {
   const [subiendo, setSubiendo] =
     useState(false);
 
+  // AUDIO
+
+  const [recording, setRecording] =
+    useState<any>(null);
+
+  const [audioGrabado, setAudioGrabado] =
+    useState<any>(null);
+
+  const [grabando, setGrabando] =
+    useState(false);
+
   // UBICACIÓN
 
   const obtenerUbicacion = async () => {
@@ -84,6 +97,72 @@ export default function Denuncia() {
       posicion.coords.longitude;
 
     setUbicacion(coords);
+
+  };
+
+  // GRABAR AUDIO
+
+  const iniciarGrabacion = async () => {
+
+    try {
+
+      const permiso =
+        await Audio.requestPermissionsAsync();
+
+      if(permiso.status !== "granted"){
+
+        Alert.alert(
+          "Permiso requerido",
+          "Debe permitir acceso al micrófono"
+        );
+
+        return;
+
+      }
+
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS:true,
+        playsInSilentModeIOS:true
+      });
+
+      const { recording } =
+        await Audio.Recording.createAsync(
+          Audio.RecordingOptionsPresets.HIGH_QUALITY
+        );
+
+      setRecording(recording);
+
+      setGrabando(true);
+
+    } catch (error) {
+
+      console.log(error);
+
+    }
+
+  };
+
+  const detenerGrabacion = async () => {
+
+    try {
+
+      await recording.stopAndUnloadAsync();
+
+      const uri = recording.getURI();
+
+      setAudioGrabado({
+        uri
+      });
+
+      setRecording(null);
+
+      setGrabando(false);
+
+    } catch (error) {
+
+      console.log(error);
+
+    }
 
   };
 
@@ -150,137 +229,124 @@ export default function Denuncia() {
 
       }
 
-      setSubiendo(true);
-
-      const id_usuario =
-        await AsyncStorage.getItem("id_usuario");
-
-      let evidenciaUrl = null;
-
-      // SUBIR ARCHIVO
-
-      if(archivo){
-
-        const base64 =
-          await FileSystem.readAsStringAsync(
-            archivo.uri,
-            {
-              encoding:"base64"
-            }
-          );
-
-        const arrayBuffer =
-          decode(base64);
-
-        const extension =
-          archivo.uri.split(".").pop();
-
-        const fileName =
-          `evidencia_${Date.now()}.${extension}`;
-
-        const { error:uploadError } =
-          await supabase.storage
-            .from("evidencias")
-            .upload(
-              fileName,
-              arrayBuffer,
-              {
-                contentType:
-                  archivo.mimeType ||
-                  "image/jpeg"
-              }
-            );
-
-        if(uploadError){
-
-          console.log(uploadError);
-
-          Alert.alert(
-            "Error",
-            "No se pudo subir el archivo"
-          );
-
-          setSubiendo(false);
-
-          return;
-
-        }
-
-        const { data } =
-          supabase.storage
-            .from("evidencias")
-            .getPublicUrl(fileName);
-
-        evidenciaUrl =
-          data.publicUrl;
-
-      }
-
-      // INSERTAR ALERTA
-
-      const {
-        data:alertaData,
-        error:alertaError
-      } = await supabase
-        .from("alerta")
-        .insert([
-          {
-            id_usuario:Number(id_usuario),
-            codigo_alerta:`DEN-${Date.now()}`,
-            categoria:"Alerta Ciudadana",
-            descripcion,
-            ubicacion,
-            prioridad:"Media",
-            id_estado_actual:1
-          }
-        ])
-        .select()
-        .single();
-
-      if(alertaError){
-
-        console.log(alertaError);
-
-        Alert.alert(
-          "Error",
-          "No se pudo crear la alerta"
-        );
-
-        setSubiendo(false);
-
-        return;
-
-      }
-
-      // INSERTAR EVIDENCIA
-
-      if(evidenciaUrl){
-
-        await supabase
-          .from("evidencia")
-          .insert([
-            {
-              id_alerta:
-                alertaData.id_alerta,
-              tipo_evidencia:"Archivo",
-              archivo:evidenciaUrl
-            }
-          ]);
-
-      }
-
       Alert.alert(
-        "Alerta enviada",
-        "La denuncia fue registrada correctamente"
+        "Confirmar envío",
+        "¿Desea enviar la alerta ciudadana?",
+        [
+          {
+            text:"Seguir editando",
+            style:"cancel"
+          },
+          {
+            text:"Sí, enviar",
+            onPress:async () => {
+
+              try {
+
+                setSubiendo(true);
+
+                const id_usuario =
+                  await AsyncStorage.getItem("id_usuario");
+
+                let evidenciaUrl = null;
+
+                // SUBIR ARCHIVO
+
+                if(archivo){
+
+                  const base64 =
+                    await FileSystem.readAsStringAsync(
+                      archivo.uri,
+                      {
+                        encoding:"base64"
+                      }
+                    );
+
+                  const arrayBuffer =
+                    decode(base64);
+
+                  const extension =
+                    archivo.uri.split(".").pop();
+
+                  const fileName =
+                    `evidencia_${Date.now()}.${extension}`;
+
+                  const { error:uploadError } =
+                    await supabase.storage
+                      .from("evidencias")
+                      .upload(
+                        fileName,
+                        arrayBuffer,
+                        {
+                          contentType:
+                            archivo.mimeType ||
+                            "image/jpeg"
+                        }
+                      );
+
+                  if(uploadError){
+
+                    Alert.alert(
+                      "Error",
+                      "No se pudo subir el archivo"
+                    );
+
+                    return;
+
+                  }
+
+                  const { data } =
+                    supabase.storage
+                      .from("evidencias")
+                      .getPublicUrl(fileName);
+
+                  evidenciaUrl =
+                    data.publicUrl;
+
+                }
+
+                // INSERTAR ALERTA
+
+                await supabase
+                  .from("alerta")
+                  .insert([
+                    {
+                      id_usuario:Number(id_usuario),
+                      codigo_alerta:`DEN-${Date.now()}`,
+                      categoria:"Alerta Ciudadana",
+                      descripcion,
+                      ubicacion,
+                      prioridad:"Media",
+                      id_estado_actual:1
+                    }
+                  ]);
+
+                Alert.alert(
+                  "Alerta enviada",
+                  "La denuncia fue registrada correctamente"
+                );
+
+                router.back();
+
+              } catch (error) {
+
+                console.log(error);
+
+                Alert.alert(
+                  "Error",
+                  "Ocurrió un error inesperado"
+                );
+
+              } finally {
+
+                setSubiendo(false);
+
+              }
+
+            }
+          }
+        ]
       );
-
-      setDescripcion("");
-
-      setUbicacion("");
-
-      setArchivo(null);
-
-      router.back();
 
     } catch (error) {
 
@@ -290,10 +356,6 @@ export default function Denuncia() {
         "Error",
         "Ocurrió un error inesperado"
       );
-
-    } finally {
-
-      setSubiendo(false);
 
     }
 
@@ -324,7 +386,7 @@ export default function Denuncia() {
           style={styles.headerTitle}
           allowFontScaling={false}
         >
-          Alerta ciudadana
+          ALERTAS CIUDADANAS
         </Text>
 
         <View style={{ width:22 }} />
@@ -336,44 +398,24 @@ export default function Denuncia() {
         showsVerticalScrollIndicator={false}
       >
 
-        {/* HEADER */}
-
-        <View style={styles.header}>
-
-          <MaterialIcons
-            name="report"
-            size={42}
-            color={colors.primary}
-          />
-
-          <Text
-            style={styles.title}
-            allowFontScaling={false}
-          >
-            Reportar incidente
-          </Text>
-
-          <Text
-            style={styles.subtitle}
-            allowFontScaling={false}
-          >
-            Reporte incidentes o situaciones
-            sospechosas adjuntando evidencia.
-          </Text>
-
-        </View>
-
-        {/* FORMULARIO */}
+        {/* CARD */}
 
         <View style={styles.card}>
 
           {/* FECHA */}
 
           <Text
+            style={styles.section}
+            allowFontScaling={false}
+          >
+            1. Detalle de la alerta
+          </Text>
+
+          <Text
             style={styles.label}
             allowFontScaling={false}
           >
-            Fecha y hora
+            Fecha y hora del incidente
           </Text>
 
           <View style={styles.inputIcon}>
@@ -390,6 +432,66 @@ export default function Denuncia() {
               size={16}
               color={colors.lightText}
             />
+
+          </View>
+
+          {/* DESCRIPCIÓN */}
+
+          <Text
+            style={styles.label}
+            allowFontScaling={false}
+          >
+            Descripción detallada
+          </Text>
+
+          <TextInput
+            style={styles.textArea}
+            placeholder="Describe los hechos..."
+            multiline
+            value={descripcion}
+            onChangeText={setDescripcion}
+            placeholderTextColor="#999"
+          />
+
+          {/* AUDIO */}
+
+          <View style={styles.audioBox}>
+
+            <Pressable
+              style={styles.audioButton}
+              onPress={
+                grabando
+                  ? detenerGrabacion
+                  : iniciarGrabacion
+              }
+            >
+
+              <MaterialIcons
+                name={
+                  grabando
+                    ? "stop"
+                    : "keyboard-voice"
+                }
+                size={28}
+                color="#fff"
+              />
+
+            </Pressable>
+
+            <Text
+              style={styles.audioText}
+              allowFontScaling={false}
+            >
+
+              {
+                grabando
+                  ? "GRABANDO AUDIO"
+                  : audioGrabado
+                    ? "AUDIO GRABADO"
+                    : "PRESIONA PARA GRABAR"
+              }
+
+            </Text>
 
           </View>
 
@@ -411,10 +513,12 @@ export default function Denuncia() {
               style={styles.inputText}
               allowFontScaling={false}
             >
+
               {
                 ubicacion ||
                 "Obtener ubicación actual"
               }
+
             </Text>
 
             <MaterialIcons
@@ -425,31 +529,20 @@ export default function Denuncia() {
 
           </Pressable>
 
-          {/* DESCRIPCIÓN */}
+          {/* EVIDENCIA */}
 
           <Text
-            style={styles.label}
+            style={styles.section}
             allowFontScaling={false}
           >
-            Descripción
+            2. Adjuntar archivos
           </Text>
 
-          <TextInput
-            style={styles.textArea}
-            placeholder="Describe lo ocurrido..."
-            multiline
-            value={descripcion}
-            onChangeText={setDescripcion}
-            placeholderTextColor="#999"
-          />
-
-          {/* ARCHIVO */}
-
           <Text
-            style={styles.label}
+            style={styles.helper}
             allowFontScaling={false}
           >
-            Evidencia
+            Suba fotos o videos como evidencia.
           </Text>
 
           <View style={styles.fileArea}>
@@ -464,7 +557,14 @@ export default function Denuncia() {
               style={styles.fileText}
               allowFontScaling={false}
             >
-              Imágenes o videos
+              Arrastra los archivos aquí
+            </Text>
+
+            <Text
+              style={styles.fileText}
+              allowFontScaling={false}
+            >
+              o
             </Text>
 
             <Pressable
@@ -476,45 +576,54 @@ export default function Denuncia() {
                 style={styles.fileButtonText}
                 allowFontScaling={false}
               >
-                Seleccionar archivo
+                Seleccionar archivos
               </Text>
 
             </Pressable>
 
-            {
-              archivo && (
+          </View>
+
+          {/* PREVISUALIZACIÓN */}
+
+          {
+            archivo && (
+
+              <View style={styles.preview}>
+
+                <MaterialIcons
+                  name="insert-drive-file"
+                  size={20}
+                  color={colors.primary}
+                />
 
                 <Text
-                  style={styles.selected}
+                  style={styles.previewText}
                   allowFontScaling={false}
                 >
-                  Archivo seleccionado
+                  Evidencia seleccionada
                 </Text>
 
-              )
-            }
+              </View>
+
+            )
+          }
+
+          {/* ALERTA */}
+
+          <View style={styles.warning}>
+
+            <Text
+              style={styles.warningText}
+              allowFontScaling={false}
+            >
+              Recuerda que el uso indebido
+              del sistema conlleva
+              responsabilidades legales.
+            </Text>
 
           </View>
 
-        </View>
-
-        {/* BOTONES */}
-
-        <View style={styles.buttons}>
-
-          <Pressable
-            style={styles.cancel}
-            onPress={() => router.back()}
-          >
-
-            <Text
-              style={styles.cancelText}
-              allowFontScaling={false}
-            >
-              Cancelar
-            </Text>
-
-          </Pressable>
+          {/* BOTÓN */}
 
           <Pressable
             style={styles.send}
@@ -525,11 +634,13 @@ export default function Denuncia() {
               style={styles.sendText}
               allowFontScaling={false}
             >
+
               {
                 subiendo
-                  ? "Enviando..."
-                  : "Enviar"
+                  ? "ENVIANDO..."
+                  : "ENVIAR ALERTA CIUDADANA"
               }
+
             </Text>
 
           </Pressable>
@@ -574,32 +685,7 @@ const styles = StyleSheet.create({
 
   container:{
     padding:spacing.md,
-    paddingBottom:spacing.xl
-  },
-
-  header:{
-    alignItems:"center",
-    marginBottom:spacing.lg
-  },
-
-  title:{
-    fontSize:fonts.subtitle,
-    color:colors.primary,
-
-    marginTop:spacing.sm,
-    marginBottom:spacing.xs,
-
-    fontFamily:"PoppinsBold"
-  },
-
-  subtitle:{
-    textAlign:"center",
-    color:colors.lightText,
-
-    fontSize:fonts.small,
-    lineHeight:18,
-
-    fontFamily:"Poppins"
+    paddingBottom:40
   },
 
   card:{
@@ -612,15 +698,36 @@ const styles = StyleSheet.create({
     ...shadows.card
   },
 
-  label:{
+  section:{
     fontSize:fonts.small,
 
     color:colors.text,
 
-    marginBottom:spacing.xs,
+    marginBottom:spacing.sm,
+
+    fontFamily:"PoppinsBold"
+  },
+
+  label:{
+    fontSize:12,
+
+    color:colors.text,
+
+    marginBottom:6,
+
     marginTop:spacing.sm,
 
     fontFamily:"PoppinsBold"
+  },
+
+  helper:{
+    color:colors.lightText,
+
+    fontSize:11,
+
+    marginBottom:spacing.sm,
+
+    fontFamily:"Poppins"
   },
 
   inputIcon:{
@@ -636,7 +743,7 @@ const styles = StyleSheet.create({
     borderRadius:radius.medium,
 
     paddingHorizontal:spacing.sm,
-    paddingVertical:10,
+    paddingVertical:12,
 
     marginBottom:spacing.sm
   },
@@ -672,6 +779,42 @@ const styles = StyleSheet.create({
     fontFamily:"Poppins"
   },
 
+  audioBox:{
+    borderWidth:1,
+    borderColor:"#d8d8d8",
+
+    borderRadius:radius.medium,
+
+    padding:spacing.md,
+
+    alignItems:"center",
+
+    marginTop:spacing.sm,
+    marginBottom:spacing.md
+  },
+
+  audioButton:{
+    width:58,
+    height:58,
+
+    borderRadius:29,
+
+    backgroundColor:colors.primary,
+
+    justifyContent:"center",
+    alignItems:"center"
+  },
+
+  audioText:{
+    marginTop:10,
+
+    color:colors.primary,
+
+    fontSize:11,
+
+    fontFamily:"PoppinsBold"
+  },
+
   fileArea:{
     borderWidth:1,
     borderColor:"#d8d8d8",
@@ -688,7 +831,6 @@ const styles = StyleSheet.create({
 
   fileText:{
     marginTop:spacing.xs,
-    marginBottom:spacing.sm,
 
     color:colors.lightText,
 
@@ -703,7 +845,9 @@ const styles = StyleSheet.create({
     paddingVertical:9,
     paddingHorizontal:16,
 
-    borderRadius:radius.medium
+    borderRadius:radius.medium,
+
+    marginTop:spacing.sm
   },
 
   fileButtonText:{
@@ -714,53 +858,62 @@ const styles = StyleSheet.create({
     fontFamily:"PoppinsBold"
   },
 
-  selected:{
-    marginTop:spacing.sm,
+  preview:{
+    flexDirection:"row",
+    alignItems:"center",
 
-    color:colors.primary,
+    backgroundColor:"#f8f8f8",
+
+    padding:12,
+
+    borderRadius:radius.medium,
+
+    marginTop:spacing.md
+  },
+
+  previewText:{
+    marginLeft:10,
+
+    color:colors.text,
 
     fontSize:fonts.small,
 
     fontFamily:"Poppins"
   },
 
-  buttons:{
-    flexDirection:"row",
-    justifyContent:"space-between",
+  warning:{
+    backgroundColor:"#FFF3E0",
 
-    marginTop:spacing.lg
+    borderLeftWidth:4,
+    borderLeftColor:"#EF6C00",
+
+    padding:12,
+
+    marginTop:spacing.md,
+
+    borderRadius:radius.small
   },
 
-  cancel:{
-    width:"48%",
+  warningText:{
+    color:"#C25A00",
 
-    backgroundColor:"#777",
+    fontSize:11,
 
-    paddingVertical:12,
+    lineHeight:18,
 
-    borderRadius:radius.medium,
-
-    alignItems:"center"
+    fontFamily:"Poppins"
   },
 
   send:{
-    width:"48%",
-
     backgroundColor:colors.primary,
 
-    paddingVertical:12,
+    paddingVertical:14,
 
     borderRadius:radius.medium,
 
-    alignItems:"center"
-  },
+    alignItems:"center",
 
-  cancelText:{
-    color:colors.white,
-
-    fontSize:fonts.small,
-
-    fontFamily:"PoppinsBold"
+    marginTop:spacing.lg
   },
 
   sendText:{

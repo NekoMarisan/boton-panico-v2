@@ -3,8 +3,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  View,
-  SafeAreaView
+  View
 } from "react-native";
 
 import {
@@ -84,9 +83,14 @@ export default function Perfil(){
 
   return(
 
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.safeArea}>
 
-      <Header title="PERFIL DE USUARIO"/>
+      {/* HEADER */}
+
+      <Header
+        title="PERFIL DE USUARIO"
+        back
+      />
 
       <ScrollView
         contentContainerStyle={styles.container}
@@ -204,7 +208,7 @@ export default function Perfil(){
 
       </ScrollView>
 
-    </SafeAreaView>
+    </View>
 
   );
 
