@@ -2,9 +2,7 @@ import {
   View,
   Text,
   StyleSheet,
-  Pressable,
-  Platform,
-  StatusBar
+  Pressable
 } from "react-native";
 
 import {
@@ -91,7 +89,7 @@ const styles = StyleSheet.create({
   container:{
     width:"100%",
 
-    height:65,
+    height:58,
 
     backgroundColor:colors.primary,
 
@@ -101,20 +99,13 @@ const styles = StyleSheet.create({
 
     justifyContent:"center",
 
-    paddingHorizontal:spacing.md,
-
-    paddingTop:
-      Platform.OS === "android"
-        ? StatusBar.currentHeight
-        : 0
+    paddingHorizontal:spacing.md
   },
 
   backButton:{
     position:"absolute",
 
     left:15,
-
-    bottom:18,
 
     zIndex:10
   },
@@ -124,12 +115,7 @@ const styles = StyleSheet.create({
 
     fontSize:fonts.subtitle,
 
-    fontFamily:"PoppinsBold",
-
-    marginTop:
-      Platform.OS === "android"
-        ? 8
-        : 0
+    fontFamily:"PoppinsBold"
   }
 
 });
