@@ -30,6 +30,10 @@ export default function Denuncia() {
   const [archivos, setArchivos] = useState<any[]>([]);
   const [subiendo, setSubiendo] = useState(false);
 
+  // ✅ AGREGADO: estados separados para coordenadas
+  const [latitud, setLatitud] = useState<number | null>(null);
+  const [longitud, setLongitud] = useState<number | null>(null);
+
   // AUDIO
   const [recording, setRecording] = useState<any>(null);
   const [audioGrabado, setAudioGrabado] = useState<any>(null);
@@ -43,7 +47,14 @@ export default function Denuncia() {
       return;
     }
     const posicion = await Location.getCurrentPositionAsync({});
-    setUbicacion(posicion.coords.latitude + ", " + posicion.coords.longitude);
+
+    // ✅ CORREGIDO: guardar lat y lng por separado en el estado
+    const lat = posicion.coords.latitude;
+    const lng = posicion.coords.longitude;
+
+    setLatitud(lat);
+    setLongitud(lng);
+    setUbicacion(`${lat}, ${lng}`);
   };
 
   // ── GRABAR AUDIO ───────────────────────────────────────────────────────────
@@ -204,7 +215,7 @@ export default function Denuncia() {
                 }
               }
 
-              // 3. INSERTAR ALERTA (con audio_30s)
+              // 3. INSERTAR ALERTA
               const { data: alertaInsertada, error: alertaError } =
                 await supabase
                   .from("alerta")
@@ -214,10 +225,13 @@ export default function Denuncia() {
                       codigo_alerta: `DEN-${Date.now()}`,
                       categoria: "Alerta Ciudadana",
                       descripcion,
+                      // ✅ CORREGIDO: texto legible + coordenadas separadas
                       ubicacion,
+                      latitud,
+                      longitud,
                       prioridad: "Media",
                       id_estado_actual: 1,
-                      audio_30s: audioUrl, // ← campo del audio
+                      audio_30s: audioUrl,
                     },
                   ])
                   .select()

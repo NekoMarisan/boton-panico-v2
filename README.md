@@ -1,24 +1,34 @@
-# Botón de Pánico - App Móvil
+# Botón de Pánico - Aplicación Ciudadana
 
-Este proyecto es una aplicación móvil desarrollada con **React Native y Expo**, diseñada para enviar alertas de emergencia de manera rápida y confiable a contactos predefinidos o a un centro de seguridad.
+Este proyecto es una aplicación móvil desarrollada con **React Native y Expo**, orientada a fortalecer la seguridad ciudadana mediante el envío rápido de alertas de emergencia y denuncias ciudadanas hacia un centro de monitoreo policial.
+
+La aplicación permite reportar incidentes, compartir la ubicación en tiempo real, adjuntar evidencias multimedia y activar un botón de pánico para solicitar asistencia inmediata.
 
 ---
 
 ## Funcionalidades principales
 
-- **Botón de emergencia:** Permite enviar alertas instantáneas con un solo toque.  
-- **Notificaciones automáticas:** Envía un mensaje con la ubicación actual a los contactos registrados.  
-- **Historial de alertas:** Registro de eventos y notificaciones enviadas.  
-- **Interfaz sencilla y rápida:** Pensada para situaciones críticas, con navegación intuitiva y minimalista.
+- **Botón de pánico:** Envía una alerta de emergencia inmediata al centro de monitoreo.
+- **Alertas ciudadanas:** Permite reportar incidentes o situaciones sospechosas.
+- **Geolocalización automática:** Obtiene y envía la ubicación actual del usuario.
+- **Grabación de audio:** Posibilidad de adjuntar evidencia de voz.
+- **Carga de evidencias multimedia:** Soporte para fotografías y videos.
+- **Historial de alertas:** Consulta de reportes realizados previamente.
+- **Autenticación de usuarios:** Acceso mediante credenciales registradas.
+- **Notificaciones en tiempo real:** Seguimiento del estado de las alertas enviadas.
 
 ---
 
 ## Tecnologías utilizadas
 
-- **Frontend:** React Native con Expo  
-- **Backend:** Node.js / Express (si aplica)  
-- **Base de datos:** SQLite / Firebase / PostgreSQL (según implementación)  
-- **Autenticación y seguridad:** Manejo de usuarios y almacenamiento seguro de datos
+- **Frontend:** React Native con Expo
+- **Navegación:** Expo Router
+- **Backend:** Supabase
+- **Base de datos:** PostgreSQL (Supabase)
+- **Almacenamiento de archivos:** Supabase Storage
+- **Geolocalización:** Expo Location
+- **Grabación de audio:** Expo Audio
+- **Gestión de estado local:** React Hooks y AsyncStorage
 
 ---
 
@@ -27,9 +37,9 @@ Este proyecto es una aplicación móvil desarrollada con **React Native y Expo**
 1. Clonar el repositorio:
 
 ```bash
-git clone https://github.com/tuUsuario/nombre-del-proyecto.git
-cd nombre-del-proyecto
-````
+git clone https://github.com/tuUsuario/boton-panico-app.git
+cd boton-panico-app
+```
 
 2. Instalar dependencias:
 
@@ -37,47 +47,92 @@ cd nombre-del-proyecto
 npm install
 ```
 
-3. Iniciar la aplicación:
+3. Iniciar el proyecto:
 
 ```bash
 npx expo start
 ```
 
-4. Abrir la app en tu dispositivo:
+4. Ejecutar la aplicación:
 
-* Android: Emulador o Expo Go
-* iOS: Simulador o Expo Go
+- Android: Expo Go o emulador Android.
+- iOS: Expo Go o simulador iOS.
 
 ---
 
 ## Estructura del proyecto
 
-* **app/**: Código principal de la aplicación (pantallas y componentes)
-* **assets/**: Imágenes, iconos y recursos visuales
-* **backend/** (si aplica): API y lógica del servidor
-* **README.md**: Información del proyecto
+- **app/**: Pantallas principales de la aplicación.
+- **components/**: Componentes reutilizables.
+- **services/**: Configuración y conexión con Supabase.
+- **assets/**: Imágenes, iconos y recursos gráficos.
+- **styles/**: Temas, colores y estilos globales.
+- **README.md**: Documentación del proyecto.
+
+---
+
+## Módulos principales
+
+### Inicio de sesión
+
+Permite la autenticación segura de los usuarios registrados en el sistema.
+
+### Botón de pánico
+
+Genera una alerta de emergencia con la ubicación actual del ciudadano.
+
+### Alertas ciudadanas
+
+Permite registrar denuncias acompañadas de descripción, ubicación, audio y evidencias multimedia.
+
+### Historial
+
+Consulta de alertas enviadas y seguimiento de su estado.
+
+### Perfil
+
+Gestión de información personal del usuario.
+
+---
+
+## Seguridad
+
+- Validación de usuarios autenticados.
+- Almacenamiento seguro de evidencias en Supabase Storage.
+- Registro de ubicación geográfica para cada alerta.
+- Control de estados de atención y seguimiento de incidentes.
 
 ---
 
 ## Cómo contribuir
 
-1. Haz un fork del proyecto.
-2. Crea una rama para tu feature:
+1. Realiza un fork del proyecto.
+
+2. Crea una nueva rama:
 
 ```bash
 git checkout -b feature/nueva-funcionalidad
 ```
 
-3. Haz commit de tus cambios:
+3. Realiza tus cambios y registra los commits:
 
 ```bash
 git commit -m "Descripción del cambio"
 ```
 
-4. Sube tu rama al repositorio:
+4. Envía los cambios al repositorio:
 
 ```bash
 git push origin feature/nueva-funcionalidad
 ```
 
-5. Crea un Pull Request en GitHub.
+5. Crea un Pull Request para revisión.
+
+---
+
+## Autores
+
+Proyecto desarrollado como parte del Sistema Distribuido de Botón de Pánico para la Policía Departamental de Cochabamba.
+
+**Universidad UCATEC**  
+**Carrera: Ingeniería de Sistemas**
