@@ -1,7 +1,7 @@
 import {
-  TouchableOpacity,
   Text,
   StyleSheet,
+  Pressable,
   View
 } from "react-native";
 
@@ -13,24 +13,24 @@ export default function TopButton({
   icon,
   title,
   onPress
-}: any){
+}: any) {
 
-  return(
+  return (
 
-    <TouchableOpacity
-      style={styles.button}
+    <Pressable
+      style={({ pressed }) => [
+        styles.button,
+        pressed && { opacity: 0.8, transform: [{ scale: 0.96 }] }
+      ]}
       onPress={onPress}
-      activeOpacity={0.8}
     >
 
       <View style={styles.iconContainer}>
-
         <MaterialIcons
           name={icon}
           size={22}
           color="#0b5f1b"
         />
-
       </View>
 
       <Text
@@ -41,7 +41,7 @@ export default function TopButton({
         {title}
       </Text>
 
-    </TouchableOpacity>
+    </Pressable>
 
   );
 
@@ -49,53 +49,40 @@ export default function TopButton({
 
 const styles = StyleSheet.create({
 
-  button:{
-  width:"23%",
+  button: {
+    width:           "23%",
+    aspectRatio:     1,
+    backgroundColor: "#fff",
+    borderRadius:    14,
+    justifyContent:  "center",
+    alignItems:      "center",
+    padding:         4,
+    elevation:       3,
+    shadowColor:     "#000",
+    shadowOpacity:   0.08,
+    shadowRadius:    6,
+    shadowOffset: {
+      width:  0,
+      height: 2
+    }
+  },
 
-  aspectRatio:1,
+  iconContainer: {
+    width:           "58%",
+    aspectRatio:     1,
+    borderRadius:    999,
+    backgroundColor: "#eef8f0",
+    justifyContent:  "center",
+    alignItems:      "center",
+    marginBottom:    4
+  },
 
-  backgroundColor:"#fff",
-
-  borderRadius:14,
-
-  justifyContent:"center",
-  alignItems:"center",
-
-  padding:4,
-
-  elevation:3,
-
-  shadowColor:"#000",
-  shadowOpacity:0.08,
-  shadowRadius:6,
-
-  shadowOffset:{
-    width:0,
-    height:2
-  }
-},
-
-  iconContainer:{
-  width:"58%",
-  aspectRatio:1,
-
-  borderRadius:999,
-
-  backgroundColor:"#eef8f0",
-
-  justifyContent:"center",
-  alignItems:"center",
-
-  marginBottom:4
-},
-
-  text:{
-    fontSize:9.5,
-    textAlign:"center",
-    color:"#333",
-    lineHeight:13,
-
-    fontFamily:"Poppins"
+  text: {
+    fontSize:   9.5,
+    textAlign:  "center",
+    color:      "#333",
+    lineHeight: 13,
+    fontFamily: "Poppins"
   }
 
 });

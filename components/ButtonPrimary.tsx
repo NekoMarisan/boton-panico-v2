@@ -1,28 +1,53 @@
-import { TouchableOpacity, Text, StyleSheet } from "react-native";
-import { colors } from "../styles/colors";
+import {
+  Pressable,
+  Text,
+  StyleSheet
+} from "react-native";
 
-export default function ButtonPrimary({ title, onPress }: any) {
+import { colors } from "../styles/colors";
+import { fonts, radius } from "../styles/theme";
+
+export default function ButtonPrimary({
+  title,
+  onPress
+}: any) {
 
   return (
-    <TouchableOpacity style={styles.button} onPress={onPress}>
-      <Text style={styles.text}>{title}</Text>
-    </TouchableOpacity>
+
+    <Pressable
+      style={({ pressed }) => [
+        styles.button,
+        pressed && { opacity: 0.85 }
+      ]}
+      onPress={onPress}
+    >
+
+      <Text
+        style={styles.text}
+        allowFontScaling={false}
+      >
+        {title}
+      </Text>
+
+    </Pressable>
+
   );
 
 }
 
 const styles = StyleSheet.create({
 
-  button:{
+  button: {
     backgroundColor: colors.primary,
-    padding:15,
-    borderRadius:8,
-    alignItems:"center"
+    padding:         15,
+    borderRadius:    radius.medium,
+    alignItems:      "center"
   },
 
-  text:{
-    color:"white",
-    fontWeight:"bold"
+  text: {
+    color:      colors.white,
+    fontSize:   fonts.button,
+    fontFamily: "PoppinsBold"
   }
 
 });

@@ -1,0 +1,49 @@
+"filename", "language", "JSON", "JSON with Comments", "TypeScript", "Markdown", "JavaScript", "TypeScript JSX", "comment", "blank", "total"
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\.claude\settings.json", "JSON with Comments", 0, 5, 0, 0, 0, 0, 0, 1, 6
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\AGENTS.md", "Markdown", 0, 0, 0, 2, 0, 0, 0, 2, 4
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\CLAUDE.md", "Markdown", 0, 0, 0, 1, 0, 0, 0, 1, 2
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\README.md", "Markdown", 0, 0, 0, 88, 0, 0, 0, 51, 139
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app.json", "JSON with Comments", 0, 68, 0, 0, 0, 0, 0, 0, 68
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\_layout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 32, 0, 18, 50
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\corregir-fotos.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 278, 8, 35, 321
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\denuncia.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 590, 12, 43, 645
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\dni-info.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 183, 6, 87, 276
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\historial.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 248, 13, 44, 305
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\index.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 41, 3, 9, 53
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\login-face.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 190, 12, 80, 282
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\panic.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 342, 13, 54, 409
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\perfil.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 349, 10, 41, 400
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\permissions.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 213, 7, 39, 259
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\register.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 330, 2, 37, 369
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\scanDni.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 180, 15, 73, 268
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\selfie-info.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 190, 6, 91, 287
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\tutorial.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 215, 3, 87, 305
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\AlertCard.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 132, 10, 31, 173
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\ButtonPrimary.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 41, 0, 12, 53
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\Header.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 58, 4, 12, 74
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\InputField.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 60, 0, 14, 74
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\PanicButton.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 122, 3, 34, 159
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\ServiceCard.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 92, 5, 13, 110
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\TopButton.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 74, 0, 14, 88
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\ui\collapsible.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 40, 0, 6, 46
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\ui\icon-symbol.ios.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 31, 0, 2, 33
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\ui\icon-symbol.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 26, 11, 5, 42
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\constants\theme.ts", "TypeScript", 0, 0, 41, 0, 0, 0, 8, 5, 54
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\eas.json", "JSON with Comments", 0, 21, 0, 0, 0, 0, 0, 1, 22
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\emptyModule.js", "JavaScript", 0, 0, 0, 0, 1, 0, 0, 0, 1
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\eslint.config.js", "JavaScript", 0, 0, 0, 0, 8, 0, 1, 2, 11
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\google-services.json", "JSON", 29, 0, 0, 0, 0, 0, 0, 0, 29
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\hooks\use-color-scheme.ts", "TypeScript", 0, 0, 1, 0, 0, 0, 0, 1, 2
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\hooks\use-color-scheme.web.ts", "TypeScript", 0, 0, 13, 0, 0, 0, 3, 6, 22
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\hooks\use-theme-color.ts", "TypeScript", 0, 0, 14, 0, 0, 0, 4, 4, 22
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\metro.config.js", "JavaScript", 0, 0, 0, 0, 13, 0, 0, 3, 16
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\otel-shim.js", "JavaScript", 0, 0, 0, 0, 1, 0, 0, 1, 2
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\package-lock.json", "JSON", 13912, 0, 0, 0, 0, 0, 0, 1, 13913
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\package.json", "JSON", 62, 0, 0, 0, 0, 0, 0, 1, 63
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\scripts\reset-project.js", "JavaScript", 0, 0, 0, 0, 89, 0, 10, 14, 113
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\services\supabase.ts", "TypeScript", 0, 0, 8, 0, 0, 0, 0, 2, 10
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\styles\colors.ts", "TypeScript", 0, 0, 9, 0, 0, 0, 0, 5, 14
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\styles\theme.ts", "TypeScript", 0, 0, 32, 0, 0, 0, 0, 26, 58
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\supabase\.temp\linked-project.json", "JSON", 1, 0, 0, 0, 0, 0, 0, 0, 1
+"c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\tsconfig.json", "JSON with Comments", 0, 17, 0, 0, 0, 0, 0, 1, 18
+"Total", "-", 14004, 111, 118, 91, 112, 4057, 169, 1009, 19671

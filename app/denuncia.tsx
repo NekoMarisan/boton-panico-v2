@@ -17,10 +17,14 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../services/supabase";
 import { colors } from "../styles/colors";
 import { fonts, radius, shadows, spacing } from "../styles/theme";
+
+const ESTADO_NO_VERIFICADO = 1;
+const ESTADO_SUSPENDIDO = 4;
+const ESTADO_REQUIERE_CORRECCION = 5;
 
 export default function Denuncia() {
   const fecha = new Date().toLocaleString();
@@ -29,17 +33,44 @@ export default function Denuncia() {
   const [descripcion, setDescripcion] = useState("");
   const [archivos, setArchivos] = useState<any[]>([]);
   const [subiendo, setSubiendo] = useState(false);
-
-  // ✅ AGREGADO: estados separados para coordenadas
   const [latitud, setLatitud] = useState<number | null>(null);
   const [longitud, setLongitud] = useState<number | null>(null);
 
-  // AUDIO
   const [recording, setRecording] = useState<any>(null);
   const [audioGrabado, setAudioGrabado] = useState<any>(null);
   const [grabando, setGrabando] = useState(false);
 
-  // ── UBICACIÓN ──────────────────────────────────────────────────────────────
+  // ── VERIFICAR ACCESO AL ENTRAR ────────────────────────────────────────────
+  useEffect(() => {
+    const verificarAcceso = async () => {
+      const estadoStr = await AsyncStorage.getItem("id_estado_cuenta");
+      const estado = Number(estadoStr) || ESTADO_NO_VERIFICADO;
+
+      if (estado === ESTADO_SUSPENDIDO) {
+        Alert.alert(
+          "⛔ Cuenta suspendida",
+          "No puedes enviar alertas. Preséntate al comando policial.",
+          [{ text: "Volver", onPress: () => router.back() }],
+        );
+        return;
+      }
+
+      if (
+        estado === ESTADO_NO_VERIFICADO ||
+        estado === ESTADO_REQUIERE_CORRECCION
+      ) {
+        Alert.alert(
+          "⚠️ Cuenta no verificada",
+          "Para enviar alertas ciudadanas tu cuenta debe ser verificada por un oficial.\n\nPor ahora solo puedes usar el botón de pánico.",
+          [{ text: "Volver", onPress: () => router.back() }],
+        );
+      }
+    };
+
+    verificarAcceso();
+  }, []);
+
+  // ── UBICACIÓN ─────────────────────────────────────────────────────────────
   const obtenerUbicacion = async () => {
     const permiso = await Location.requestForegroundPermissionsAsync();
     if (permiso.status !== "granted") {
@@ -47,17 +78,14 @@ export default function Denuncia() {
       return;
     }
     const posicion = await Location.getCurrentPositionAsync({});
-
-    // ✅ CORREGIDO: guardar lat y lng por separado en el estado
     const lat = posicion.coords.latitude;
     const lng = posicion.coords.longitude;
-
     setLatitud(lat);
     setLongitud(lng);
     setUbicacion(`${lat}, ${lng}`);
   };
 
-  // ── GRABAR AUDIO ───────────────────────────────────────────────────────────
+  // ── GRABAR AUDIO ──────────────────────────────────────────────────────────
   const iniciarGrabacion = async () => {
     try {
       const permiso = await Audio.requestPermissionsAsync();
@@ -91,7 +119,7 @@ export default function Denuncia() {
     }
   };
 
-  // ── ARCHIVO (imagen/video) ─────────────────────────────────────────────────
+  // ── SELECCIONAR ARCHIVO ───────────────────────────────────────────────────
   const seleccionarArchivo = async () => {
     const resultado = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images", "videos"],
@@ -102,7 +130,6 @@ export default function Denuncia() {
     if (resultado.canceled) return;
 
     const nuevosArchivos = resultado.assets;
-
     if (archivos.length + nuevosArchivos.length > 5) {
       Alert.alert("Límite excedido", "Solo puede adjuntar hasta 5 evidencias");
       return;
@@ -122,7 +149,7 @@ export default function Denuncia() {
     setArchivos((prev) => [...prev, ...archivosValidos]);
   };
 
-  // ── SUBIR ARCHIVO AL STORAGE ───────────────────────────────────────────────
+  // ── SUBIR ARCHIVO ─────────────────────────────────────────────────────────
   const subirArchivo = async (
     uri: string,
     mimeType: string,
@@ -147,7 +174,7 @@ export default function Denuncia() {
     return data.publicUrl;
   };
 
-  // ── ENVIAR DENUNCIA ────────────────────────────────────────────────────────
+  // ── ENVIAR DENUNCIA ───────────────────────────────────────────────────────
   const enviarDenuncia = async () => {
     try {
       if (!ubicacion) {
@@ -169,7 +196,7 @@ export default function Denuncia() {
 
               const id_usuario = await AsyncStorage.getItem("id_usuario");
 
-              // 1. SUBIR AUDIO (si existe) al bucket "audio_alertas"
+              // Subir audio
               let audioUrl: string | null = null;
               if (audioGrabado?.uri) {
                 try {
@@ -180,15 +207,13 @@ export default function Denuncia() {
                     "audio",
                   );
                 } catch (e) {
-                  console.log("Error subiendo audio:", e);
                   Alert.alert("Error", "No se pudo subir el audio");
                   return;
                 }
               }
 
-              // 2. SUBIR EVIDENCIA (imagen/video) al bucket "evidencias"
+              // Subir evidencias
               const evidenciasSubidas = [];
-
               for (const archivo of archivos) {
                 try {
                   const evidenciaUrl = await subirArchivo(
@@ -197,25 +222,19 @@ export default function Denuncia() {
                     "evidencias",
                     "evidencia",
                   );
-
-                  let tipoEvidencia = "imagen";
-
-                  if (archivo.mimeType?.startsWith("video")) {
-                    tipoEvidencia = "video";
-                  }
-
                   evidenciasSubidas.push({
                     archivo: evidenciaUrl,
-                    tipo_evidencia: tipoEvidencia,
+                    tipo_evidencia: archivo.mimeType?.startsWith("video")
+                      ? "video"
+                      : "imagen",
                   });
                 } catch (e) {
-                  console.log("Error subiendo evidencia:", e);
                   Alert.alert("Error", "No se pudo subir una evidencia");
                   return;
                 }
               }
 
-              // 3. INSERTAR ALERTA
+              // Insertar alerta
               const { data: alertaInsertada, error: alertaError } =
                 await supabase
                   .from("alerta")
@@ -225,7 +244,6 @@ export default function Denuncia() {
                       codigo_alerta: `DEN-${Date.now()}`,
                       categoria: "Alerta Ciudadana",
                       descripcion,
-                      // ✅ CORREGIDO: texto legible + coordenadas separadas
                       ubicacion,
                       latitud,
                       longitud,
@@ -242,22 +260,16 @@ export default function Denuncia() {
                 return;
               }
 
-              // 4. INSERTAR EVIDENCIA (si existe)
+              // Insertar evidencias
               if (evidenciasSubidas.length > 0 && alertaInsertada) {
-                const evidenciasParaGuardar = evidenciasSubidas.map((ev) => ({
-                  id_alerta: alertaInsertada.id_alerta,
-                  tipo_evidencia: ev.tipo_evidencia,
-                  archivo: ev.archivo,
-                  fecha_subida: new Date().toISOString(),
-                }));
-
-                const { error: evidenciaError } = await supabase
-                  .from("evidencia")
-                  .insert(evidenciasParaGuardar);
-
-                if (evidenciaError) {
-                  console.log("Error al insertar evidencias:", evidenciaError);
-                }
+                await supabase.from("evidencia").insert(
+                  evidenciasSubidas.map((ev) => ({
+                    id_alerta: alertaInsertada.id_alerta,
+                    tipo_evidencia: ev.tipo_evidencia,
+                    archivo: ev.archivo,
+                    fecha_subida: new Date().toISOString(),
+                  })),
+                );
               }
 
               Alert.alert(
@@ -280,10 +292,9 @@ export default function Denuncia() {
     }
   };
 
-  // ── RENDER ─────────────────────────────────────────────────────────────────
+  // ── RENDER ────────────────────────────────────────────────────────────────
   return (
     <SafeAreaView style={styles.safe}>
-      {/* HEADER */}
       <View style={styles.headerBar}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <MaterialIcons name="arrow-back" size={22} color={colors.white} />
@@ -299,10 +310,10 @@ export default function Denuncia() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.card}>
-          {/* FECHA */}
           <Text style={styles.section} allowFontScaling={false}>
             1. Detalle de la alerta
           </Text>
+
           <Text style={styles.label} allowFontScaling={false}>
             Fecha y hora del incidente
           </Text>
@@ -317,7 +328,6 @@ export default function Denuncia() {
             />
           </View>
 
-          {/* DESCRIPCIÓN */}
           <Text style={styles.label} allowFontScaling={false}>
             Descripción detallada
           </Text>
@@ -364,7 +374,6 @@ export default function Denuncia() {
             )}
           </View>
 
-          {/* UBICACIÓN */}
           <Text style={styles.label} allowFontScaling={false}>
             Ubicación
           </Text>
@@ -379,13 +388,13 @@ export default function Denuncia() {
             />
           </Pressable>
 
-          {/* EVIDENCIA */}
           <Text style={styles.section} allowFontScaling={false}>
             2. Adjuntar archivos
           </Text>
           <Text style={styles.helper} allowFontScaling={false}>
             Suba fotos o videos como evidencia.
           </Text>
+
           <View style={styles.fileArea}>
             <MaterialIcons
               name="upload-file"
@@ -405,40 +414,27 @@ export default function Denuncia() {
             </Pressable>
           </View>
 
-          {/* PREVISUALIZACIÓN */}
           {archivos.length > 0 && (
             <View style={{ marginTop: spacing.md }}>
               {archivos.map((item, index) => (
                 <View
                   key={index}
-                  style={[
-                    styles.preview,
-                    {
-                      justifyContent: "space-between",
-                    },
-                  ]}
+                  style={[styles.preview, { justifyContent: "space-between" }]}
                 >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                    }}
-                  >
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <MaterialIcons
                       name="insert-drive-file"
                       size={20}
                       color={colors.primary}
                     />
-
                     <Text style={styles.previewText} allowFontScaling={false}>
                       Evidencia {index + 1}
                     </Text>
                   </View>
-
                   <Pressable
-                    onPress={() => {
-                      setArchivos(archivos.filter((_, i) => i !== index));
-                    }}
+                    onPress={() =>
+                      setArchivos(archivos.filter((_, i) => i !== index))
+                    }
                   >
                     <MaterialIcons name="delete" size={20} color="#e74c3c" />
                   </Pressable>
@@ -447,7 +443,6 @@ export default function Denuncia() {
             </View>
           )}
 
-          {/* AVISO */}
           <View style={styles.warning}>
             <Text style={styles.warningText} allowFontScaling={false}>
               Recuerda que el uso indebido del sistema conlleva
@@ -455,7 +450,6 @@ export default function Denuncia() {
             </Text>
           </View>
 
-          {/* BOTÓN ENVIAR */}
           <Pressable
             style={[styles.send, subiendo && { opacity: 0.7 }]}
             onPress={enviarDenuncia}

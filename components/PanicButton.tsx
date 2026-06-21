@@ -1,4 +1,7 @@
-import { useEffect, useRef } from "react";
+import {
+  useEffect,
+  useRef
+} from "react";
 
 import {
   TouchableOpacity,
@@ -25,23 +28,18 @@ export default function PanicButton({
 
     animationRef.current =
       Animated.loop(
-
         Animated.sequence([
-
-          Animated.timing(scale,{
-            toValue:1.12,
-            duration:800,
-            useNativeDriver:true
+          Animated.timing(scale, {
+            toValue:         1.12,
+            duration:        800,
+            useNativeDriver: true
           }),
-
-          Animated.timing(scale,{
-            toValue:1,
-            duration:800,
-            useNativeDriver:true
+          Animated.timing(scale, {
+            toValue:         1,
+            duration:        800,
+            useNativeDriver: true
           })
-
         ])
-
       );
 
     animationRef.current.start();
@@ -52,36 +50,25 @@ export default function PanicButton({
 
   const detenerAnimacion = () => {
 
-    if(animationRef.current){
-
+    if (animationRef.current) {
       animationRef.current.stop();
-
     }
-
-    // DEJAR TAMAÑO NORMAL
 
     scale.setValue(1);
 
   };
 
-  // CONTROLAR ANIMACIÓN
-
+  // ✅ CORREGIDO: animar mientras graba, detener al soltar
   useEffect(() => {
 
-    if(grabando){
-
-      detenerAnimacion();
-
-    } else {
-
+    if (grabando) {
       iniciarAnimacion();
-
+    } else {
+      detenerAnimacion();
     }
 
     return () => {
-
       detenerAnimacion();
-
     };
 
   }, [grabando]);
@@ -91,9 +78,7 @@ export default function PanicButton({
     <Animated.View
       style={[
         styles.outerCircle,
-        {
-          transform:[{ scale }]
-        }
+        { transform: [{ scale }] }
       ]}
     >
 
@@ -111,22 +96,14 @@ export default function PanicButton({
           style={styles.text}
           allowFontScaling={false}
         >
-          {
-            grabando
-              ? "GRABANDO..."
-              : "EMERGENCIA"
-          }
+          {grabando ? "GRABANDO..." : "EMERGENCIA"}
         </Text>
 
         <Text
           style={styles.subText}
           allowFontScaling={false}
         >
-          {
-            grabando
-              ? "Suelte para enviar"
-              : "Mantenga pulsado"
-          }
+          {grabando ? "Suelte para enviar" : "Mantenga pulsado"}
         </Text>
 
       </TouchableOpacity>
@@ -139,44 +116,44 @@ export default function PanicButton({
 
 const styles = StyleSheet.create({
 
-  outerCircle:{
-    width:240,
-    height:240,
-    borderRadius:120,
-    backgroundColor:"#ffd6d6",
-    justifyContent:"center",
-    alignItems:"center"
+  outerCircle: {
+    width:           240,
+    height:          240,
+    borderRadius:    120,
+    backgroundColor: "#ffd6d6",
+    justifyContent:  "center",
+    alignItems:      "center"
   },
 
-  innerCircle:{
-    width:180,
-    height:180,
-    borderRadius:90,
-    backgroundColor:"#E53935",
-    justifyContent:"center",
-    alignItems:"center",
-    elevation:10,
-    shadowColor:"#000",
-    shadowOpacity:0.3,
-    shadowRadius:10
+  innerCircle: {
+    width:           180,
+    height:          180,
+    borderRadius:    90,
+    backgroundColor: "#E53935",
+    justifyContent:  "center",
+    alignItems:      "center",
+    elevation:       10,
+    shadowColor:     "#000",
+    shadowOpacity:   0.3,
+    shadowRadius:    10
   },
 
-  recording:{
-    backgroundColor:"#B71C1C"
+  recording: {
+    backgroundColor: "#B71C1C"
   },
 
-  text:{
-    color:"#fff",
-    fontSize:20,
-    marginBottom:6,
-    fontFamily:"PoppinsBold"
+  text: {
+    color:        "#fff",
+    fontSize:     20,
+    marginBottom: 6,
+    fontFamily:   "PoppinsBold"
   },
 
-  subText:{
-    color:"#fff",
-    fontSize:13,
-    opacity:0.9,
-    fontFamily:"Poppins"
+  subText: {
+    color:      "#fff",
+    fontSize:   13,
+    opacity:    0.9,
+    fontFamily: "Poppins"
   }
 
 });

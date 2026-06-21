@@ -1,0 +1,89 @@
+Date : 2026-06-20 16:10:34
+Directory : c:\Users\Mari\Documents\ReactProjets\boton-panico-v2
+Total : 47 files,  18493 codes, 169 comments, 1009 blanks, all 19671 lines
+
+Languages
++--------------------+------------+------------+------------+------------+------------+
+| language           | files      | code       | comment    | blank      | total      |
++--------------------+------------+------------+------------+------------+------------+
+| JSON               |          4 |     14,004 |          0 |          2 |     14,006 |
+| TypeScript JSX     |         24 |      4,057 |        143 |        881 |      5,081 |
+| TypeScript         |          7 |        118 |         15 |         49 |        182 |
+| JavaScript         |          5 |        112 |         11 |         20 |        143 |
+| JSON with Comments |          4 |        111 |          0 |          3 |        114 |
+| Markdown           |          3 |         91 |          0 |         54 |        145 |
++--------------------+------------+------------+------------+------------+------------+
+
+Directories
++-----------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                    | files      | code       | comment    | blank      | total      |
++-----------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                       |         47 |     18,493 |        169 |      1,009 |     19,671 |
+| . (Files)                                                                               |         13 |     14,223 |          1 |         64 |     14,288 |
+| .claude                                                                                 |          1 |          5 |          0 |          1 |          6 |
+| app                                                                                     |         14 |      3,381 |        110 |        738 |      4,229 |
+| components                                                                              |         10 |        676 |         33 |        143 |        852 |
+| components (Files)                                                                      |          7 |        579 |         22 |        130 |        731 |
+| components\ui                                                                           |          3 |         97 |         11 |         13 |        121 |
+| constants                                                                               |          1 |         41 |          8 |          5 |         54 |
+| hooks                                                                                   |          3 |         28 |          7 |         11 |         46 |
+| scripts                                                                                 |          1 |         89 |         10 |         14 |        113 |
+| services                                                                                |          1 |          8 |          0 |          2 |         10 |
+| styles                                                                                  |          2 |         41 |          0 |         31 |         72 |
+| supabase                                                                                |          1 |          1 |          0 |          0 |          1 |
+| supabase\.temp                                                                          |          1 |          1 |          0 |          0 |          1 |
++-----------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++-----------------------------------------------------------------------------------------+--------------------+------------+------------+------------+------------+
+| filename                                                                                | language           | code       | comment    | blank      | total      |
++-----------------------------------------------------------------------------------------+--------------------+------------+------------+------------+------------+
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\.claude\settings.json              | JSON with Comments |          5 |          0 |          1 |          6 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\AGENTS.md                          | Markdown           |          2 |          0 |          2 |          4 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\CLAUDE.md                          | Markdown           |          1 |          0 |          1 |          2 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\README.md                          | Markdown           |         88 |          0 |         51 |        139 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app.json                           | JSON with Comments |         68 |          0 |          0 |         68 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\_layout.tsx                    | TypeScript JSX     |         32 |          0 |         18 |         50 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\corregir-fotos.tsx             | TypeScript JSX     |        278 |          8 |         35 |        321 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\denuncia.tsx                   | TypeScript JSX     |        590 |         12 |         43 |        645 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\dni-info.tsx                   | TypeScript JSX     |        183 |          6 |         87 |        276 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\historial.tsx                  | TypeScript JSX     |        248 |         13 |         44 |        305 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\index.tsx                      | TypeScript JSX     |         41 |          3 |          9 |         53 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\login-face.tsx                 | TypeScript JSX     |        190 |         12 |         80 |        282 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\panic.tsx                      | TypeScript JSX     |        342 |         13 |         54 |        409 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\perfil.tsx                     | TypeScript JSX     |        349 |         10 |         41 |        400 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\permissions.tsx                | TypeScript JSX     |        213 |          7 |         39 |        259 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\register.tsx                   | TypeScript JSX     |        330 |          2 |         37 |        369 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\scanDni.tsx                    | TypeScript JSX     |        180 |         15 |         73 |        268 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\selfie-info.tsx                | TypeScript JSX     |        190 |          6 |         91 |        287 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\app\tutorial.tsx                   | TypeScript JSX     |        215 |          3 |         87 |        305 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\AlertCard.tsx           | TypeScript JSX     |        132 |         10 |         31 |        173 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\ButtonPrimary.tsx       | TypeScript JSX     |         41 |          0 |         12 |         53 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\Header.tsx              | TypeScript JSX     |         58 |          4 |         12 |         74 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\InputField.tsx          | TypeScript JSX     |         60 |          0 |         14 |         74 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\PanicButton.tsx         | TypeScript JSX     |        122 |          3 |         34 |        159 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\ServiceCard.tsx         | TypeScript JSX     |         92 |          5 |         13 |        110 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\TopButton.tsx           | TypeScript JSX     |         74 |          0 |         14 |         88 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\ui\collapsible.tsx      | TypeScript JSX     |         40 |          0 |          6 |         46 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\ui\icon-symbol.ios.tsx  | TypeScript JSX     |         31 |          0 |          2 |         33 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\components\ui\icon-symbol.tsx      | TypeScript JSX     |         26 |         11 |          5 |         42 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\constants\theme.ts                 | TypeScript         |         41 |          8 |          5 |         54 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\eas.json                           | JSON with Comments |         21 |          0 |          1 |         22 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\emptyModule.js                     | JavaScript         |          1 |          0 |          0 |          1 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\eslint.config.js                   | JavaScript         |          8 |          1 |          2 |         11 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\google-services.json               | JSON               |         29 |          0 |          0 |         29 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\hooks\use-color-scheme.ts          | TypeScript         |          1 |          0 |          1 |          2 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\hooks\use-color-scheme.web.ts      | TypeScript         |         13 |          3 |          6 |         22 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\hooks\use-theme-color.ts           | TypeScript         |         14 |          4 |          4 |         22 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\metro.config.js                    | JavaScript         |         13 |          0 |          3 |         16 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\otel-shim.js                       | JavaScript         |          1 |          0 |          1 |          2 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\package-lock.json                  | JSON               |     13,912 |          0 |          1 |     13,913 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\package.json                       | JSON               |         62 |          0 |          1 |         63 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\scripts\reset-project.js           | JavaScript         |         89 |         10 |         14 |        113 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\services\supabase.ts               | TypeScript         |          8 |          0 |          2 |         10 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\styles\colors.ts                   | TypeScript         |          9 |          0 |          5 |         14 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\styles\theme.ts                    | TypeScript         |         32 |          0 |         26 |         58 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\supabase\.temp\linked-project.json | JSON               |          1 |          0 |          0 |          1 |
+| c:\Users\Mari\Documents\ReactProjets\boton-panico-v2\tsconfig.json                      | JSON with Comments |         17 |          0 |          1 |         18 |
+| Total                                                                                   |                    |     18,493 |        169 |      1,009 |     19,671 |
++-----------------------------------------------------------------------------------------+--------------------+------------+------------+------------+------------+
