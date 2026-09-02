@@ -65,7 +65,7 @@ export default function LoginFace() {
 
       // IR A REGISTER
 
-      router.push({
+      router.replace({
         pathname:"/register" as any,
         params:{
           nombre,

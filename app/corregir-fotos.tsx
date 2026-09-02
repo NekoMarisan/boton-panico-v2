@@ -18,9 +18,8 @@ import * as ImagePicker from "expo-image-picker";
 
 import { MaterialIcons } from "@expo/vector-icons";
 
-import { SafeAreaView } from "react-native-safe-area-context";
-
 import { supabase } from "../services/supabase";
+import Header from "../components/Header";
 
 import { colors } from "../styles/colors";
 import { fonts, radius, spacing } from "../styles/theme";
@@ -138,16 +137,8 @@ export default function CorregirFotos() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.headerBar}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <MaterialIcons name="arrow-back" size={22} color={colors.white} />
-        </Pressable>
-        <Text style={styles.headerTitle} allowFontScaling={false}>
-          CORREGIR FOTOS
-        </Text>
-        <View style={{ width: 22 }} />
-      </View>
+    <View style={styles.safe}>
+      <Header title="CORREGIR FOTOS" back />
 
       <ScrollView
         contentContainerStyle={styles.container}
@@ -215,26 +206,12 @@ export default function CorregirFotos() {
           </Text>
         </Pressable>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  headerBar: {
-    height: 58,
-    backgroundColor: colors.primary,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.md,
-  },
-  backButton: { padding: 4 },
-  headerTitle: {
-    color: colors.white,
-    fontSize: fonts.text,
-    fontFamily: "PoppinsBold",
-  },
   container: { padding: spacing.md, paddingBottom: 40 },
 
   motivoBox: {

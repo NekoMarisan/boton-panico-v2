@@ -121,11 +121,21 @@ export default function Register() {
 
       setLoading(true);
 
-      const { data: usuarioExistente } = await supabase
+      const { data: usuarioExistente, error: buscarError } = await supabase
         .from("usuario_ciudadano")
         .select("*")
         .eq("ci", ci.trim())
-        .single();
+        .maybeSingle();
+
+      if (buscarError) {
+        console.log(buscarError);
+        Alert.alert(
+          "Error",
+          "No se pudo verificar el registro. Intenta de nuevo.",
+        );
+        setLoading(false);
+        return;
+      }
 
       if (usuarioExistente) {
         if (usuarioExistente.celular !== celular.trim()) {

@@ -1,7 +1,7 @@
 import {
   Alert,
+  Image,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -19,12 +19,20 @@ import * as Location from "expo-location";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { supabase } from "../services/supabase";
+import Header from "../components/Header";
 import { colors } from "../styles/colors";
 import { fonts, radius, shadows, spacing } from "../styles/theme";
 
 const ESTADO_NO_VERIFICADO = 1;
 const ESTADO_SUSPENDIDO = 4;
 const ESTADO_REQUIERE_CORRECCION = 5;
+
+// Detecta si un archivo es video usando mimeType, y si no está disponible,
+// cae de respaldo a revisar la extensión del uri
+const esVideo = (archivo: any) => {
+  if (archivo.mimeType) return archivo.mimeType.startsWith("video");
+  return /\.(mp4|mov|avi|mkv|webm)$/i.test(archivo.uri || "");
+};
 
 export default function Denuncia() {
   const fecha = new Date().toLocaleString();
@@ -224,9 +232,7 @@ export default function Denuncia() {
                   );
                   evidenciasSubidas.push({
                     archivo: evidenciaUrl,
-                    tipo_evidencia: archivo.mimeType?.startsWith("video")
-                      ? "video"
-                      : "imagen",
+                    tipo_evidencia: esVideo(archivo) ? "video" : "imagen",
                   });
                 } catch (e) {
                   Alert.alert("Error", "No se pudo subir una evidencia");
@@ -294,16 +300,8 @@ export default function Denuncia() {
 
   // ── RENDER ────────────────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.headerBar}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <MaterialIcons name="arrow-back" size={22} color={colors.white} />
-        </Pressable>
-        <Text style={styles.headerTitle} allowFontScaling={false}>
-          ALERTAS CIUDADANAS
-        </Text>
-        <View style={{ width: 22 }} />
-      </View>
+    <View style={styles.safe}>
+      <Header title="ALERTAS CIUDADANAS" back />
 
       <ScrollView
         contentContainerStyle={styles.container}
@@ -415,29 +413,40 @@ export default function Denuncia() {
           </View>
 
           {archivos.length > 0 && (
-            <View style={{ marginTop: spacing.md }}>
+            <View style={styles.previewGrid}>
               {archivos.map((item, index) => (
-                <View
-                  key={index}
-                  style={[styles.preview, { justifyContent: "space-between" }]}
-                >
-                  <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <MaterialIcons
-                      name="insert-drive-file"
-                      size={20}
-                      color={colors.primary}
+                <View key={index} style={styles.previewItem}>
+                  {esVideo(item) ? (
+                    <View style={styles.previewThumb}>
+                      <MaterialIcons
+                        name="videocam"
+                        size={28}
+                        color={colors.primary}
+                      />
+                    </View>
+                  ) : (
+                    <Image
+                      source={{ uri: item.uri }}
+                      style={styles.previewThumb}
                     />
-                    <Text style={styles.previewText} allowFontScaling={false}>
-                      Evidencia {index + 1}
-                    </Text>
-                  </View>
+                  )}
+
                   <Pressable
+                    style={styles.previewDeleteBtn}
                     onPress={() =>
                       setArchivos(archivos.filter((_, i) => i !== index))
                     }
                   >
-                    <MaterialIcons name="delete" size={20} color="#e74c3c" />
+                    <MaterialIcons name="close" size={14} color="#fff" />
                   </Pressable>
+
+                  <Text
+                    style={styles.previewLabel}
+                    allowFontScaling={false}
+                    numberOfLines={1}
+                  >
+                    {esVideo(item) ? "Video" : "Foto"} {index + 1}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -461,26 +470,12 @@ export default function Denuncia() {
           </Pressable>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  headerBar: {
-    height: 58,
-    backgroundColor: colors.primary,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.md,
-  },
-  backButton: { padding: 4 },
-  headerTitle: {
-    color: colors.white,
-    fontSize: fonts.text,
-    fontFamily: "PoppinsBold",
-  },
   container: { padding: spacing.md, paddingBottom: 40 },
   card: {
     backgroundColor: colors.white,
@@ -601,19 +596,42 @@ const styles = StyleSheet.create({
     fontSize: fonts.small,
     fontFamily: "PoppinsBold",
   },
-  preview: {
+  previewGrid: {
     flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#f8f8f8",
-    padding: 12,
-    borderRadius: radius.medium,
+    flexWrap: "wrap",
+    gap: 10,
     marginTop: spacing.md,
   },
-  previewText: {
-    marginLeft: 10,
-    color: colors.text,
-    fontSize: fonts.small,
+  previewItem: {
+    width: 78,
+  },
+  previewThumb: {
+    width: 78,
+    height: 78,
+    borderRadius: radius.medium,
+    backgroundColor: "#f1f1f1",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  previewDeleteBtn: {
+    position: "absolute",
+    top: -6,
+    right: -6,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "#e74c3c",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: colors.white,
+  },
+  previewLabel: {
+    marginTop: 4,
+    fontSize: 10,
+    color: colors.lightText,
     fontFamily: "Poppins",
+    textAlign: "center",
   },
   warning: {
     backgroundColor: "#FFF3E0",

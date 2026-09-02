@@ -86,7 +86,7 @@ export default function ScanDni() {
       };
 
       // IR A SELFIE
-      router.push({
+      router.replace({
         pathname:"/selfie-info" as any,
         params:{
           nombre:datos.nombre,

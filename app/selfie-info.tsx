@@ -135,7 +135,7 @@ export default function SelfieInfo() {
             pressed && styles.buttonPressed
           ]}
           onPress={() =>
-            router.push({
+            router.replace({
               pathname:"/login-face" as any,
               params
             })

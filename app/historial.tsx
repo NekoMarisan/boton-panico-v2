@@ -1,7 +1,6 @@
 import {
   ActivityIndicator,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,11 +13,10 @@ import { MaterialIcons } from "@expo/vector-icons";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { router } from "expo-router";
-
 import { supabase } from "../services/supabase";
 
 import AlertCard from "../components/AlertCard";
+import Header from "../components/Header";
 
 import { colors } from "../styles/colors";
 
@@ -97,8 +95,6 @@ export default function Historial() {
 
       await cargarAlertas(idUsuario);
 
-      // Escuchar cambios en las alertas de este usuario
-      // Se dispara cuando el despachador cambia el estado (id_estado_actual)
       suscripcion = supabase
         .channel(`historial-${idUsuario}`)
         .on(
@@ -114,7 +110,6 @@ export default function Historial() {
           },
         )
         .on(
-          // Por si se insertan nuevas alertas (desde otro dispositivo, etc.)
           "postgres_changes",
           {
             event: "INSERT",
@@ -149,17 +144,8 @@ export default function Historial() {
   // ── RENDER ─────────────────────────────────────────────────────────────────
 
   return (
-    <SafeAreaView style={styles.safe}>
-      {/* HEADER */}
-      <View style={styles.headerBar}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <MaterialIcons name="arrow-back" size={22} color={colors.white} />
-        </Pressable>
-        <Text style={styles.headerTitle} allowFontScaling={false}>
-          HISTORIAL
-        </Text>
-        <View style={{ width: 22 }} />
-      </View>
+    <View style={styles.safe}>
+      <Header title="HISTORIAL" back />
 
       {/* FILTROS */}
       <View style={styles.filtersContainer}>
@@ -215,7 +201,7 @@ export default function Historial() {
           )}
         </ScrollView>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -223,25 +209,6 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: colors.background,
-  },
-
-  headerBar: {
-    height: 58,
-    backgroundColor: colors.primary,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.md,
-  },
-
-  backButton: {
-    padding: 4,
-  },
-
-  headerTitle: {
-    color: colors.white,
-    fontSize: fonts.text,
-    fontFamily: "PoppinsBold",
   },
 
   filtersContainer: {

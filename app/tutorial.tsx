@@ -2,20 +2,15 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
-  Pressable,
-  SafeAreaView
+  ScrollView
 } from "react-native";
 
 import {
   MaterialIcons
 } from "@expo/vector-icons";
 
-import {
-  router
-} from "expo-router";
-
 import { colors } from "../styles/colors";
+import Header from "../components/Header";
 
 import {
   fonts,
@@ -74,35 +69,9 @@ export default function Tutorial(){
 
   return(
 
-    <SafeAreaView style={styles.safe}>
+    <View style={styles.safe}>
 
-      {/* HEADER */}
-
-      <View style={styles.headerBar}>
-
-        <Pressable
-          onPress={() => router.back()}
-          style={styles.backButton}
-        >
-
-          <MaterialIcons
-            name="arrow-back"
-            size={22}
-            color={colors.white}
-          />
-
-        </Pressable>
-
-        <Text
-          style={styles.headerTitle}
-          allowFontScaling={false}
-        >
-          TUTORIAL
-        </Text>
-
-        <View style={{ width:22 }} />
-
-      </View>
+      <Header title="TUTORIAL" back />
 
       <ScrollView
         contentContainerStyle={styles.container}
@@ -181,7 +150,7 @@ export default function Tutorial(){
 
       </ScrollView>
 
-    </SafeAreaView>
+    </View>
 
   );
 
@@ -192,29 +161,6 @@ const styles = StyleSheet.create({
   safe:{
     flex:1,
     backgroundColor:colors.background
-  },
-
-  headerBar:{
-    height:58,
-    backgroundColor:colors.primary,
-
-    flexDirection:"row",
-    alignItems:"center",
-    justifyContent:"space-between",
-
-    paddingHorizontal:spacing.md
-  },
-
-  backButton:{
-    padding:4
-  },
-
-  headerTitle:{
-    color:colors.white,
-
-    fontSize:fonts.text,
-
-    fontFamily:"PoppinsBold"
   },
 
   container:{

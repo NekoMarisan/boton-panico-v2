@@ -125,7 +125,7 @@ export default function DniInfo() {
             styles.button,
             pressed && styles.buttonPressed
           ]}
-          onPress={() => router.push("/scanDni" as any)}
+          onPress={() => router.replace("/scanDni" as any)}
         >
 
           <Text

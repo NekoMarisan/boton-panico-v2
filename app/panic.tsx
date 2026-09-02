@@ -1,16 +1,17 @@
 import {
   Alert,
-  SafeAreaView,
+  BackHandler,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import * as Location from "expo-location";
 
@@ -81,6 +82,28 @@ export default function Panic() {
 
     verificarEstado();
   }, []);
+
+  // ── CONFIRMAR SALIDA CON BOTÓN ATRÁS (ANDROID) ────────────────────────────
+  // Como esta es la pantalla raíz tras el login (stack limpio), el botón
+  // atrás cerraría la app directamente. Interceptamos para confirmar.
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        Alert.alert("Salir de la aplicación", "¿Deseas salir?", [
+          { text: "Cancelar", style: "cancel" },
+          { text: "Salir", onPress: () => BackHandler.exitApp() },
+        ]);
+        return true; // evita que el back nativo actúe por defecto
+      };
+
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        onBackPress,
+      );
+
+      return () => subscription.remove();
+    }, []),
+  );
 
   // ── INICIAR GRABACIÓN ─────────────────────────────────────────────────────
   const iniciarGrabacion = async () => {
@@ -406,3 +429,4 @@ const styles = StyleSheet.create({
   },
   services: { width: "100%", alignItems: "center", marginTop: spacing.md },
 });
+
